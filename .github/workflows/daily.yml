@@ -21,8 +21,6 @@ env:
   STORY_LLM_MODEL: ${{ secrets.STORY_LLM_MODEL }}
   TEXT2MOTION_API_KEY: ${{ secrets.TEXT2MOTION_API_KEY }}
   MIXAMO_TOKEN: ${{ secrets.MIXAMO_TOKEN }}
-  YOUTUBE_CLIENT_SECRET_JSON: ${{ secrets.YOUTUBE_CLIENT_SECRET_JSON }}
-  YOUTUBE_TOKEN_JSON: ${{ secrets.YOUTUBE_TOKEN_JSON }}
 
 jobs:
   prepare:
@@ -144,8 +142,8 @@ jobs:
           test -s "$OUT"; rm -rf "$FRAME_DIR"
       - uses: actions/upload-artifact@v4
         with:
-          name: "scene-${{ matrix.scene }}"
-          path: "output/scenes/scene${{ matrix.scene }}.mp4"
+          name: scene-${{ matrix.scene }}
+          path: output/scenes/scene${{ matrix.scene }}.mp4
           if-no-files-found: error
 
   assemble:
@@ -155,18 +153,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
+        with: {python-version: "3.11"}
       - name: Install dependencies
         run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg && pip install -r requirements.txt
       - uses: actions/download-artifact@v4
-        with:
-          name: story-assets
-          path: staging
+        with: {name: story-assets, path: staging}
       - uses: actions/download-artifact@v4
-        with:
-          pattern: "scene-*"
-          path: rendered
+        with: {pattern: scene-*, path: rendered, merge-multiple: false}
       - name: Restore working layout
         run: |
           set -euo pipefail
@@ -193,7 +186,7 @@ jobs:
           test "$W" = "1080"; test "$H" = "1920"; test -n "$A"
           python -c "d=float('$D'); assert 40 <= d <= 100, d"
           ffmpeg -v error -i output/final.mp4 -f null -
-          cd output && sha256sum final.mp4 > final.mp4.sha256
+          sha256sum output/final.mp4 > output/final.mp4.sha256
           echo "Quality gate passed: ${W}x${H}, ${D}s, audio=${A}"
       - uses: actions/upload-artifact@v4
         with:
@@ -202,27 +195,6 @@ jobs:
             output/final.mp4
             output/final.mp4.sha256
             output/thumbnail.jpg
-            staging/story.json
+            content/stories/${{ needs.prepare.outputs.story_id }}.json
             staging/animation_manifest.json
           if-no-files-found: error
-
-  upload:
-    name: Upload to YouTube
-    needs: [prepare, assemble]
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with: {python-version: "3.11"}
-      - name: Install dependencies
-        run: pip install -r requirements.txt
-      - uses: actions/download-artifact@v4
-        with: {name: final, path: .}
-      - name: Verify package before upload
-        run: |
-          set -euo pipefail
-          test -s output/final.mp4; test -s output/thumbnail.jpg; test -s output/final.mp4.sha256
-          sha256sum -c output/final.mp4.sha256
-          ffmpeg -v error -i output/final.mp4 -f null -
-      - name: Upload video
-        run: python scripts/upload/upload_youtube.py --video output/final.mp4 --story "content/stories/${{ needs.prepare.outputs.story_id }}.json" --thumbnail output/thumbnail.jpg
