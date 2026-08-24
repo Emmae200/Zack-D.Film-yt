@@ -64,9 +64,17 @@ def validate(plan):
         if scene["animation_source"] == "mixamo" and scene.get("animation_name") and not scene.get("animation_file"):
             scene["animation_file"] = f"assets/animations/mixamo/{slugify(scene['animation_name'])}.fbx"
     total = sum(float(s["duration_seconds"]) for s in plan["scenes"])
-    if total > 240:
-        scale = 240.0 / total
-        for s in plan["scenes"]: s["duration_seconds"] = max(12, int(s["duration_seconds"] * scale))
+    # The assemble job's quality gate requires 40-100s total. Scale scenes
+    # proportionally toward the middle of that range (with margin, since
+    # normalization/encoding can shave or add a little) whenever an LLM
+    # writes a story outside it - this used to only guard the high side,
+    # and even then at a 240s threshold that didn't match the real 100s gate.
+    TARGET_MIN, TARGET_MAX = 46.0, 92.0
+    if total < TARGET_MIN or total > TARGET_MAX:
+        target = TARGET_MIN if total < TARGET_MIN else TARGET_MAX
+        scale = target / max(total, 1.0)
+        for s in plan["scenes"]:
+            s["duration_seconds"] = max(8, int(s["duration_seconds"] * scale))
     return plan
 
 
