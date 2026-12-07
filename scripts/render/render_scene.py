@@ -18,7 +18,7 @@ def build_world(mood):
 def mat(name,color,rough=0.8):
  m=bpy.data.materials.new(name); m.use_nodes=True; b=m.node_tree.nodes.get("Principled BSDF"); b.inputs["Base Color"].default_value=(*color,1); b.inputs["Roughness"].default_value=rough; return m
 def build_ground(setting):
- bpy.ops.mesh.primitive_plane_add(size=60,location=(0,0,0)); p=bpy.context.object; p.data.materials.append(mat("Ground",(0.12,0.14,0.17)))
+ bpy.ops.mesh.primitive_plane_add(size=10,location=(0,0,0)); p=bpy.context.object; p.name="Ground"; p.data.materials.append(mat("Ground",(0.12,0.14,0.17)))
  # A simple setting-dependent landmark prevents every fallback scene from being the same.
  s=(setting or "").lower()
  if "lighthouse" in s:
@@ -55,7 +55,9 @@ def build_placeholder(total_frames,scene_id,setting):
 def bounds():
  pts=[]
  for o in bpy.data.objects:
-  if o.type=="MESH": pts.extend(o.matrix_world@Vector(c) for c in o.bound_box)
+  if o.type!="MESH": continue
+  if o.name=="Ground": continue
+  pts.extend(o.matrix_world@Vector(c) for c in o.bound_box)
  if not pts:return Vector((0,0,1)),2.0
  lo=Vector((min(p.x for p in pts),min(p.y for p in pts),min(p.z for p in pts))); hi=Vector((max(p.x for p in pts),max(p.y for p in pts),max(p.z for p in pts))); c=(lo+hi)/2; return c,max(max((p-c).length for p in pts),1.0)
 def setup_camera(kind,scene_id,total):
