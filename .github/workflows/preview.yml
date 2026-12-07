@@ -65,6 +65,12 @@ jobs:
             test -s "output/scenes/scene${scene}.mp4"
             rm -rf "$FRAME_DIR"
           done
+      - name: Normalize scenes
+        run: |
+          set -euo pipefail
+          mkdir -p output/scenes/final
+          for f in output/scenes/scene*.mp4; do base=$(basename "$f"); ffmpeg -y -hide_banner -loglevel error -i "$f" -vf "scale=1080:1920:flags=lanczos,fps=24,format=yuv420p" -c:v libx264 -preset veryfast -crf 18 -movflags +faststart "output/scenes/final/$base"; done
+          rm -f output/scenes/scene*.mp4; cp output/scenes/final/*.mp4 output/scenes/
       - name: Assemble final video
         run: |
           set -euo pipefail
