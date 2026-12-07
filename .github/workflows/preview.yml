@@ -10,7 +10,7 @@ jobs:
   preview:
     name: Build reviewable Zack video
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 180
     env:
       STORY_LLM_API_KEY: ${{ secrets.STORY_LLM_API_KEY }}
       STORY_LLM_BASE_URL: ${{ secrets.STORY_LLM_BASE_URL }}
