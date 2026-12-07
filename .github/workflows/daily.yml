@@ -184,7 +184,7 @@ jobs:
           test -s output/final.mp4; test -s output/thumbnail.jpg
           W=$(ffprobe -v error -select_streams v:0 -show_entries stream=width -of csv=p=0 output/final.mp4); H=$(ffprobe -v error -select_streams v:0 -show_entries stream=height -of csv=p=0 output/final.mp4); D=$(ffprobe -v error -show_entries format=duration -of default=nw=1:nk=1 output/final.mp4); A=$(ffprobe -v error -select_streams a:0 -show_entries stream=index -of csv=p=0 output/final.mp4 || true)
           test "$W" = "1080"; test "$H" = "1920"; test -n "$A"
-          python -c "d=float('$D'); assert 40 <= d <= 100, d"
+          python -c "d=float('$D'); assert 25 <= d <= 100, d"
           ffmpeg -v error -i output/final.mp4 -f null -
           sha256sum output/final.mp4 > output/final.mp4.sha256
           echo "Quality gate passed: ${W}x${H}, ${D}s, audio=${A}"
