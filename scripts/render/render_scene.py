@@ -19,9 +19,25 @@ def mat(name,color,rough=0.8):
  m=bpy.data.materials.new(name); m.use_nodes=True; b=m.node_tree.nodes.get("Principled BSDF"); b.inputs["Base Color"].default_value=(*color,1); b.inputs["Roughness"].default_value=rough; return m
 def build_ground(setting):
  bpy.ops.mesh.primitive_plane_add(size=10,location=(0,0,0)); p=bpy.context.object; p.name="Ground"; p.data.materials.append(mat("Ground",(0.12,0.14,0.17)))
- # A simple setting-dependent landmark prevents every fallback scene from being the same.
  s=(setting or "").lower()
- if "lighthouse" in s:
+ if "stomach" in s or "gut" in s or "inside" in s:
+  bpy.ops.mesh.primitive_uv_sphere_add(location=(-2,0,1.5),segments=16,ring_count=8); bpy.context.object.scale=(1.2,1.2,1.2); bpy.context.object.data.materials.append(mat("GutWall",(0.6,0.2,0.25)))
+  bpy.ops.mesh.primitive_uv_sphere_add(location=(2,0,1.5),segments=16,ring_count=8); bpy.context.object.scale=(1.2,1.2,1.2); bpy.context.object.data.materials.append(mat("GutWall2",(0.55,0.18,0.22)))
+  bpy.ops.mesh.primitive_uv_sphere_add(location=(0,2,1.5),segments=16,ring_count=8); bpy.context.object.scale=(1.2,1.2,1.2); bpy.context.object.data.materials.append(mat("GutWall3",(0.65,0.25,0.28)))
+  bpy.ops.mesh.primitive_uv_sphere_add(location=(0.6,0,1.2),segments=16,ring_count=8); bpy.context.object.scale=(0.25,0.25,0.25); bpy.context.object.data.materials.append(mat("GumBall",(0.95,0.35,0.6)))
+  bpy.ops.mesh.primitive_uv_sphere_add(location=(-0.6,0.5,1.0),segments=16,ring_count=8); bpy.context.object.scale=(0.2,0.2,0.2); bpy.context.object.data.materials.append(mat("Food",(0.9,0.6,0.2)))
+ elif "night" in s:
+  bpy.ops.mesh.primitive_cube_add(location=(0.9,-0.9,0.3),scale=(1.4,0.7,0.3)); bpy.context.object.data.materials.append(mat("Bed",(0.2,0.25,0.45)))
+  bpy.ops.mesh.primitive_cube_add(location=(0.9,-0.9,0.7),scale=(0.5,0.4,0.15)); bpy.context.object.data.materials.append(mat("Pillow",(0.85,0.85,0.9)))
+  bpy.ops.mesh.primitive_uv_sphere_add(location=(-1.2,-1.2,1.2),segments=16,ring_count=8); bpy.context.object.scale=(0.15,0.15,0.15); bpy.context.object.data.materials.append(mat("Lamp",(1.0,0.7,0.2)))
+  bpy.ops.mesh.primitive_cube_add(location=(0,-3,1.5),scale=(2.5,0.1,1.5)); bpy.context.object.data.materials.append(mat("WallNight",(0.1,0.12,0.2)))
+ elif "kitchen" in s:
+  bpy.ops.mesh.primitive_cube_add(location=(0.9,-0.9,0.45),scale=(1.2,0.6,0.45)); bpy.context.object.data.materials.append(mat("Table",(0.45,0.25,0.16)))
+  bpy.ops.mesh.primitive_cube_add(location=(-0.9,-0.6,0.4),scale=(0.4,0.4,0.4)); bpy.context.object.data.materials.append(mat("Chair",(0.3,0.2,0.15)))
+  bpy.ops.mesh.primitive_cube_add(location=(0,-3,1.5),scale=(2.5,0.1,1.5)); bpy.context.object.data.materials.append(mat("Wall",(0.7,0.75,0.8)))
+  bpy.ops.mesh.primitive_cube_add(location=(0.9,-0.9,0.95),scale=(0.2,0.12,0.03)); bpy.context.object.data.materials.append(mat("GumPack",(0.9,0.3,0.5)))
+  bpy.ops.mesh.primitive_cube_add(location=(0.4,-0.9,0.95),scale=(0.1,0.1,0.12)); bpy.context.object.data.materials.append(mat("Glass",(0.6,0.8,0.9)))
+ elif "lighthouse" in s:
   bpy.ops.mesh.primitive_cylinder_add(vertices=32,radius=1.8,depth=5,location=(4,2,2.5)); bpy.context.object.data.materials.append(mat("Lighthouse",(0.65,0.65,0.68)))
   bpy.ops.mesh.primitive_cylinder_add(vertices=32,radius=2.1,depth=.35,location=(4,2,5.1)); bpy.context.object.data.materials.append(mat("Lantern",(0.9,0.55,0.12)))
  elif "shop" in s or "street" in s:
