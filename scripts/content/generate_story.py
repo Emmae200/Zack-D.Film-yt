@@ -31,11 +31,19 @@ OFFLINE_STORIES = [
  {"title":"The Night Clerk","description":"A 24-hour shop, a night clerk, and one customer who always pays with a story.","tags":["3danimation","shorts","story"],"narration_style":"dry warm film noir","scenes":[
   {"id":0,"narration":"The shop never closed, and neither did Sam. At midnight, when the street went quiet, the same customer appeared and the bell rang above the door.","duration_seconds":23,"camera":"medium shot","mood":"late night corner shop neon","setting":"small convenience shop with neon windows","animation_prompt":"a figure standing behind a shop counter and looking up as the door opens","animation_name":"Leaning On Wall","animation_source":"mixamo"},
   {"id":1,"narration":"The customer never bought anything, but always left a story. Sam leaned on the counter and listened while the hours slipped away.","duration_seconds":25,"camera":"over-the-shoulder","mood":"warm shop interior blue street","setting":"shop counter with shelves and rainy neon street outside","animation_prompt":"a figure leaning on a counter and talking with open hand gestures","animation_name":"Talking","animation_source":"mixamo"},
-  {"id":2,"narration":"Sam kept every story in a notebook. Years later, when the shop closed, he opened it again and read every page.","duration_seconds":24,"camera":"close-up","mood":"dim warm light dust","setting":"closed shop with an old wooden desk","animation_prompt":"a figure writing in a notebook and then closing it gently","animation_name":"Writing","animation_source":"mixamo"}]}
+  {"id":2,"narration":"Sam kept every story in a notebook. Years later, when the shop closed, he opened it again and read every page.","duration_seconds":24,"camera":"close-up","mood":"dim warm light dust","setting":"closed shop with an old wooden desk","animation_prompt":"a figure writing in a notebook and then closing it gently","animation_name":"Writing","animation_source":"mixamo"}]},
+ {"title":"What Happens When You Swallow Gum?","description":"A boy swallows gum and fears the seven-year myth.","tags":["3danimation","shorts","story"],"narration_style":"calm curious","scenes":[
+  {"id":0,"narration":"He was just chewing gum at the kitchen table when it slipped down his throat. And in that second, he remembered the old warning, that gum stays in your stomach for seven years.","duration_seconds":22,"camera":"medium shot","mood":"bright kitchen morning","setting":"kitchen table with a boy chewing gum","animation_prompt":"a boy chewing gum at a table then grabbing his throat in panic","animation_name":"Talking","animation_source":"mixamo"},
+  {"id":1,"narration":"But inside, the gum was not stuck at all. It was not digested, but it kept moving through his gut, travelling along with everything else he had eaten.","duration_seconds":24,"camera":"close-up","mood":"warm gut interior","setting":"inside a stomach with food moving through","animation_prompt":"a figure looking around in confusion inside a stomach","animation_name":"Looking Around","animation_source":"mixamo"},
+  {"id":2,"narration":"The next day, it passed out naturally. He laughed, relieved, and learned the seven year story was just a myth.","duration_seconds":23,"camera":"medium shot","mood":"bright morning relief","setting":"kitchen the next morning","animation_prompt":"a boy laughing with relief and waving","animation_name":"Waving","animation_source":"mixamo"}]}
 ]
 
 
 def offline_story(prompt_text, story_id):
+    if "gum" in prompt_text.lower():
+        story = json.loads(json.dumps(OFFLINE_STORIES[-1]))
+        story["id"], story["source"] = story_id, "offline-template"
+        return story
     # Prompt content, not wall-clock time, selects the fallback story.
     index = int(hashlib.sha256(prompt_text.encode()).hexdigest()[:8], 16) % len(OFFLINE_STORIES)
     story = json.loads(json.dumps(OFFLINE_STORIES[index]))
