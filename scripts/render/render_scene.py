@@ -30,11 +30,11 @@ def build_ground(setting):
   bpy.ops.mesh.primitive_cube_add(location=(0.9,-0.9,0.3),scale=(1.4,0.7,0.3)); bpy.context.object.data.materials.append(mat("Bed",(0.2,0.25,0.45)))
   bpy.ops.mesh.primitive_cube_add(location=(0.9,-0.9,0.7),scale=(0.5,0.4,0.15)); bpy.context.object.data.materials.append(mat("Pillow",(0.85,0.85,0.9)))
   bpy.ops.mesh.primitive_uv_sphere_add(location=(-1.2,-1.2,1.2),segments=16,ring_count=8); bpy.context.object.scale=(0.15,0.15,0.15); bpy.context.object.data.materials.append(mat("Lamp",(1.0,0.7,0.2)))
-  bpy.ops.mesh.primitive_cube_add(location=(0,-3,1.5),scale=(2.5,0.1,1.5)); bpy.context.object.data.materials.append(mat("WallNight",(0.1,0.12,0.2)))
+  bpy.ops.mesh.primitive_cube_add(location=(0,3,1.5),scale=(2.5,0.1,1.5)); bpy.context.object.data.materials.append(mat("WallNight",(0.1,0.12,0.2)))
  elif "kitchen" in s:
   bpy.ops.mesh.primitive_cube_add(location=(0.9,-0.9,0.45),scale=(1.2,0.6,0.45)); bpy.context.object.data.materials.append(mat("Table",(0.45,0.25,0.16)))
   bpy.ops.mesh.primitive_cube_add(location=(-0.9,-0.6,0.4),scale=(0.4,0.4,0.4)); bpy.context.object.data.materials.append(mat("Chair",(0.3,0.2,0.15)))
-  bpy.ops.mesh.primitive_cube_add(location=(0,-3,1.5),scale=(2.5,0.1,1.5)); bpy.context.object.data.materials.append(mat("Wall",(0.7,0.75,0.8)))
+  bpy.ops.mesh.primitive_cube_add(location=(0,3,1.5),scale=(2.5,0.1,1.5)); bpy.context.object.data.materials.append(mat("Wall",(0.7,0.75,0.8)))
   bpy.ops.mesh.primitive_cube_add(location=(0.9,-0.9,0.95),scale=(0.2,0.12,0.03)); bpy.context.object.data.materials.append(mat("GumPack",(0.9,0.3,0.5)))
   bpy.ops.mesh.primitive_cube_add(location=(0.4,-0.9,0.95),scale=(0.1,0.1,0.12)); bpy.context.object.data.materials.append(mat("Glass",(0.6,0.8,0.9)))
  elif "lighthouse" in s:
@@ -45,6 +45,7 @@ def build_ground(setting):
   bpy.ops.mesh.primitive_cube_add(location=(4,2.15,1.8),scale=(1.1,.08,.7)); bpy.context.object.data.materials.append(mat("Window",(0.75,0.45,0.12)))
  elif "river" in s or "rain" in s:
   bpy.ops.mesh.primitive_cube_add(location=(4,3,.05),scale=(5,1.2,.03)); bpy.context.object.data.materials.append(mat("Water",(0.08,0.22,0.32),.2))
+ for o in bpy.data.objects: o["set_piece"]=True
 def build_lights(mood):
  night=any(x in (mood or "").lower() for x in ("night","storm","rain")); sd=bpy.data.lights.new("Sun","SUN"); so=bpy.data.objects.new("Sun",sd); bpy.context.collection.objects.link(so); so.rotation_euler=(.7,-.3,-.6); sd.energy=1.0 if night else 2.5; sd.angle=1.0
  fd=bpy.data.lights.new("Fill","AREA"); f=bpy.data.objects.new("Fill",fd); bpy.context.collection.objects.link(f); f.location=(-5,4,5); fd.energy=120 if night else 220; fd.size=6
@@ -72,18 +73,25 @@ def bounds():
  pts=[]
  for o in bpy.data.objects:
   if o.type!="MESH": continue
-  if o.name=="Ground": continue
+  if o.name=="Ground" or o.get("set_piece"): continue
   pts.extend(o.matrix_world@Vector(c) for c in o.bound_box)
  if not pts:return Vector((0,0,1)),2.0
  lo=Vector((min(p.x for p in pts),min(p.y for p in pts),min(p.z for p in pts))); hi=Vector((max(p.x for p in pts),max(p.y for p in pts),max(p.z for p in pts))); c=(lo+hi)/2; return c,max(max((p-c).length for p in pts),1.0)
+def clear_shot(target,offset):
+ bpy.context.view_layer.update(); dg=bpy.context.evaluated_depsgraph_get()
+ for a in (0,180,90,-90,45,-45,135,-135):
+  r=math.radians(a); o=Vector((offset.x*math.cos(r)-offset.y*math.sin(r),offset.x*math.sin(r)+offset.y*math.cos(r),offset.z)); loc=target+o; v=target-loc
+  hit,_,_,_,obj,_=bpy.context.scene.ray_cast(dg,loc,v.normalized(),distance=v.length*.9)
+  if not (hit and obj.get("set_piece")): return loc
+ return target+offset
 def setup_camera(kind,scene_id,total):
- c,r=bounds(); cd=bpy.data.cameras.new("Camera"); cam=bpy.data.objects.new("Camera",cd); bpy.context.collection.objects.link(cam); bpy.context.scene.camera=cam; t=bpy.data.objects.new("CameraTarget",None); bpy.context.collection.objects.link(t); t.location=c+Vector((0,0,r*.15)); k=(kind or "medium shot").lower()
- if "close" in k:d,h,l=r*2.0,r*.45,65
+ c,r=bounds(); cd=bpy.data.cameras.new("Camera"); cam=bpy.data.objects.new("Camera",cd); bpy.context.collection.objects.link(cam); bpy.context.scene.camera=cam; t=bpy.data.objects.new("CameraTarget",None); bpy.context.collection.objects.link(t); t.location=c+Vector((0,0,r*.35)); k=(kind or "medium shot").lower()
+ if "close" in k:d,h,l=r*2.4,r*.45,65
  elif "low" in k:d,h,l=r*3.0,-r*.15,50
  elif "over-the-shoulder" in k:d,h,l=r*2.8,r*.35,55
  elif "wide" in k:d,h,l=r*5.0,r*.8,42
  else:d,h,l=r*3.2,r*.55,52
- side=-1 if scene_id%2 else 1; cd.lens=l; cam.location=t.location+Vector((d*.85,side*d*.65,h)); con=cam.constraints.new("TRACK_TO"); con.target=t; con.track_axis="TRACK_NEGATIVE_Z"; con.up_axis="UP_Y"; return cam,t
+ side=-1 if scene_id%2 else 1; cd.lens=l; cam.location=clear_shot(t.location,Vector((side*d*.55,-d*.85,h))); con=cam.constraints.new("TRACK_TO"); con.target=t; con.track_axis="TRACK_NEGATIVE_Z"; con.up_axis="UP_Y"; return cam,t
 def setup_render(args,frame_dir):
  sc=bpy.context.scene; req=args.engine.upper(); candidates=["BLENDER_EEVEE","BLENDER_EEVEE_NEXT"] if req in ("BLENDER_EEVEE_NEXT","EEVEE_NEXT","EEVEE") else [req]; err=None
  for e in candidates:
