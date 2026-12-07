@@ -11,12 +11,12 @@ video:
   resolution: [1080, 1920]
   max_duration_seconds: 90
   scene_padding_seconds: 1.5
-  music_file: ""
+  music_file: "assets/music/music.mp3"
   music_volume: 0.12
 
 tts:
-  voice: "en-US-ChristopherNeural"
-  rate: "+0%"
+  voice: "en-US-GuyNeural"
+  rate: "+5%"
 
 render:
   # Blender 5.0 (the current CI container) exposes EEVEE as BLENDER_EEVEE.

@@ -59,6 +59,20 @@ def has_audio_stream(path):
     return bool(out.stdout.strip())
 
 
+CAPTION_FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
+
+
+def caption_filter(scene):
+    text = (scene.get("caption") or "").strip()
+    if not text:
+        return ""
+    # Shrink long captions so they fit inside a 1080px-wide frame.
+    size = min(72, int(960 / (0.65 * len(text))))
+    text = text.replace("\\", "\\\\").replace("'", "\u2019").replace(":", "\\:").replace("%", "\\%")
+    return (f"drawtext=fontfile={CAPTION_FONT}:text='{text}':fontcolor=white:fontsize={size}:"
+            "borderw=4:bordercolor=black:x=(w-text_w)/2:y=h*0.75,")
+
+
 def build_scene_segment(scene, scenes_dir, audio_dir, seg_dir):
     sid = scene["id"]
     raw = os.path.join(scenes_dir, f"scene{sid}.mp4")
@@ -75,7 +89,7 @@ def build_scene_segment(scene, scenes_dir, audio_dir, seg_dir):
             "-i", raw, "-i", mp3,
             "-filter_complex",
             f"[1:a]adelay=400|400,apad=whole_dur={dur},aformat=channel_layouts=stereo[na];"
-            f"[0:v]fps=24,format=yuv420p,trim=duration={dur},setpts=PTS-STARTPTS[v];"
+            f"[0:v]fps=24,format=yuv420p,{caption_filter(scene)}trim=duration={dur},setpts=PTS-STARTPTS[v];"
             f"[na]atrim=duration={dur},asetpts=PTS-STARTPTS[a]",
             "-map", "[v]", "-map", "[a]",
             "-c:v", "libx264", "-preset", "veryfast", "-crf", "18",
@@ -87,7 +101,7 @@ def build_scene_segment(scene, scenes_dir, audio_dir, seg_dir):
             FFMPEG, "-y",
             "-i", raw,
             "-filter_complex",
-            f"[0:v]fps=24,format=yuv420p,trim=duration={dur},setpts=PTS-STARTPTS[v]",
+            f"[0:v]fps=24,format=yuv420p,{caption_filter(scene)}trim=duration={dur},setpts=PTS-STARTPTS[v]",
             "-map", "[v]",
             "-c:v", "libx264", "-preset", "veryfast", "-crf", "18",
             "-an", target,
